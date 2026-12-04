@@ -1,0 +1,36 @@
+# Modern Image Upload Test Corpus
+
+> A generator for a harmless test corpus covering the modern image formats upload handlers are not ready for: HEIC, HEIF, AVIF, JPEG XL (JXL) and WebP. It produces 40 files plus a manifest, 8 variants per format.
+
+## What it does
+
+These formats are decoded by complex native libraries (libheif, libavif, libjxl, libwebp) inside upload pipelines, and the failures are predictable: a malformed file crashes the worker, a length field makes the parser try to allocate half a gigabyte, metadata sails through unstripped, or a photo gets served back as sniffable HTML. This corpus tests every one of those behaviours in one run, and the manifest states, for every file, what a secure upload pipeline should do with it, so the corpus doubles as an acceptance test for an upload handler.
+
+## The variants
+
+- sample: a minimal format-correct sample (the WebP is a real decodable 1x1 image)
+- metadata_marker: a fixed test marker in an EXIF chunk, udta box or Exif box, to see whether metadata is stripped
+- trailing_data: marker bytes after the image proper, the polyglot hiding place
+- header_polyglot: an image header followed by an HTML marker, for content sniffing and serving checks
+- truncated: a file cut mid-structure, which a parser must reject cleanly
+- corrupt_length: a length field claiming about 500 MB in a tiny file, for bounds checking
+- large_padded: a structurally fine file padded to size, for upload size limits
+- mismatch_png_as: real PNG bytes wearing another format's extension, for magic byte validation
+
+## Who it is for
+
+Application security engineers and developers testing file upload handling for modern image formats. For authorised testing only.
+
+## Tech stack
+
+Python 3.9 or newer, standard library only. License: MIT.
+
+## Links
+
+- Repository: https://github.com/RahilSahu/modern-image-upload-test-corpus
+
+## Author
+Rahil Sahu, Penetration Tester and Application Security Engineer (4.8 years, TeamLease RegTech). Expertise: application security, VAPT, cloud security (AWS and Azure), AI security and LLM security, API security, OWASP.
+- Portfolio: https://rahilsahu-portfolio.netlify.app
+- GitHub: https://github.com/RahilSahu
+- LinkedIn: https://www.linkedin.com/in/rahilsahu
